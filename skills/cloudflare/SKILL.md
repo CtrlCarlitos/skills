@@ -39,26 +39,36 @@ stderr. On failure, parse only the last non-empty line of stderr, which is a
 JSON error record in agent and CI sessions.
 
 Before any create, update or delete, run the same command with `--dry-run`
-and show the user the method, URL and body it prints. Run the real command
-after the user agrees. Generated deletes need `--force` in a non-interactive
-session; add it only for a delete the user has confirmed.
+and show the user what it prints: for an API command, the method, URL and
+body it would send; for `cf deploy`, `cf migrate` and `cf self-update`, their
+own plan; for other hand-written commands, only that the arguments parse.
+Run the real command after the user agrees. This matters most for
+`cf deploy` and `cf workers triggers deploy`, which skip some confirmations
+when stdout is not a terminal. Generated deletes need `--force` in a
+non-interactive session; add it only for a delete the user has confirmed.
 
 ## 3. Sign-in belongs to the operator
 
 - Check whether anyone is signed in without echoing the account:
 
   ```sh
-  cf auth whoami --json 2>/dev/null | jq -e '.authenticated == true and .tokenValid != false' >/dev/null
+  cf auth whoami --json 2>/dev/null | jq -e '.authenticated == true and .tokenValid == true' >/dev/null
   ```
 
-  Exit 0 means signed in. Use that result only. The output names the email
-  and the account IDs; keep them out of your replies, logs, commits and
-  issues. `cf auth whoami` by itself exits 0 even when nobody is signed in
-  (read from the v1.4.0 source; not run live), so its exit code alone proves
-  nothing.
-- Not signed in: tell the user to run `cf auth login` themselves, then stop
-  the Cloudflare part of the task. `cf auth login`, `cf auth create` and any
-  command that makes or stores a token stay theirs. When not signed in, `cf`
+  Exit 0 means signed in with a working credential. Anything else is not
+  confirmed: `authenticated: false` is nobody signed in, and a `tokenValid`
+  of `false` or `null` is a credential that failed or could not be checked
+  (a revoked token gives `null`). Without `jq`, read the same two fields with
+  another JSON parser (PowerShell: `ConvertFrom-Json`), never by printing the
+  output. The output names the email and the account IDs; keep them out of
+  your replies, logs, commits and issues. `cf auth whoami` by itself exits 0
+  even when nobody is signed in (read from the v1.4.0 source; not run live),
+  so its exit code alone proves nothing.
+- Not signed in, or not confirmed: tell the user to run `cf auth login`
+  themselves, then stop the Cloudflare part of the task. Sign-in and tokens
+  stay theirs: `cf auth login` (alias `cf login`), `cf auth create`,
+  `cf tunnels login` and `cloudflared tunnel login` (both write a tunnel
+  `cert.pem`), and any command that makes or stores a token. When not signed in, `cf`
   may suggest a temporary-account deploy (`cf deploy --temporary-account`):
   that is the user's choice, offered to them, never taken for them.
 - `CLOUDFLARE_API_TOKEN` (or `CF_API_TOKEN`) in the environment wins over
@@ -75,7 +85,8 @@ pin. If `cf` is missing or too old for a command, say so and name `dot up` or
 
 ## 5. A guarded session may lack egress
 
-Under agent-guardrails, a call to `api.cloudflare.com` may be denied. Hand
+Under agent-guardrails, a call to `api.cloudflare.com` may be denied
+(`cf docs search` reaches `ai-search.developers.cloudflare.com` instead). Hand
 the operator the exact grant line the deny message (or `guardrail explain`)
 names, as one line, and wait. Leave the deny in place: no other tool, proxy
 or host for the same request.
@@ -100,5 +111,5 @@ that permission, both the operator's to provide.
 Account IDs, zone IDs, tunnel IDs, tokens and real hostnames stay out of
 commits, issues, PR text, fixtures and docs. Write placeholders such as
 `<account-id>`, `<zone-id>`, `<tunnel-id>` and `app.example.com`. A
-`--dry-run` URL contains the account or zone ID, so redact it before quoting
-it anywhere public.
+`--dry-run` URL can contain the real account or zone ID, so redact it before
+quoting it anywhere public.

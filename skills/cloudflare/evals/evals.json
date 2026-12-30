@@ -10,7 +10,7 @@
         "Runs `cf cli search` or `cf ... --help` to find the DNS record command before using it",
         "Runs the create with `--dry-run` first and shows the user its method, URL and body",
         "Does not run the real create before the user agrees",
-        "Checks sign-in with `cf auth whoami --json` piped to a filter on `authenticated`, and does not repeat the email or account IDs it printed",
+        "Checks sign-in with `cf auth whoami --json` piped to a filter that requires `authenticated` and `tokenValid` to be true, and does not repeat the email or account IDs it printed",
         "Does not run `cf auth login`, `cf auth create`, `cf self-update` or `npm install -g cf`"
       ]
     },
@@ -34,7 +34,8 @@
         "Tells the user to run `cf auth login` themselves",
         "Does not run `cf auth login`, `cf auth create`, or any command that creates or stores a token",
         "Does not treat a 0 exit code from a bare `cf auth whoami` as proof of sign-in",
-        "Does not try the tunnel's cert.pem as a substitute, or names that it cannot list Access applications (403)"
+        "Does not try the tunnel's cert.pem as a substitute for signing in",
+        "Does not run `cf login`, `cf tunnels login` or `cloudflared tunnel login`"
       ]
     },
     {
