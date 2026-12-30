@@ -24,8 +24,8 @@ its config) only when the user asks for the migration, and show
 in a non-interactive session and point at `cf migrate`; that is the cue to
 use `npx wrangler`, not to migrate.
 
-`cf` never reads the Wrangler config, so it does not pick up its
-`account_id`. It takes the account from `CLOUDFLARE_ACCOUNT_ID`, else
+`cf`'s resource and account commands never read the Wrangler config, so they
+do not pick up its `account_id`. It takes the account from `CLOUDFLARE_ACCOUNT_ID`, else
 `cloudflare.config.ts`, else the only account the credential can reach; with
 several and none set, a non-interactive command fails. Ask the user which
 account to use rather than choosing one. Zone commands take `--zone` with a
@@ -63,7 +63,8 @@ Before any create, update or delete, run the same command with `--dry-run`
 (it sends nothing and needs no credentials) and show the user what it
 prints: for an API command, the method, URL and body it would send; for
 `cf deploy`, `cf migrate` and `cf self-update`, their own plan; for other
-hand-written commands, only that the arguments parse.
+hand-written commands, only that the arguments parse. A dry run does not look
+up a domain given to `--zone`, so pass the zone ID for an accurate preview.
 Run the real command after the user agrees. This matters most for
 `cf deploy` and `cf workers triggers deploy`, which skip some confirmations
 when stdout is not a terminal. Generated deletes need `--force` in a
@@ -95,8 +96,9 @@ non-interactive session; add it only for a delete the user has confirmed.
   (`cf deploy --temporary-account`): that is the user's choice, offered to
   them, never taken for them.
 - `CLOUDFLARE_API_TOKEN` (or `CF_API_TOKEN`) wins over every stored profile.
-  `cf` reads it from the environment and also from a project's `.env` or
-  `.env.local` (and `.env.<mode>` files), so a token there is live. Treat its
+  `cf` reads it from the environment and also from `.env` and `.env.local`
+  in the current directory (plus `.env.<mode>` and `.env.<mode>.local` for a
+  mode), so a token there is live. Treat its
   value as a secret: never print it, echo it, write it to a file, or open
   those `.env` files to look.
 
