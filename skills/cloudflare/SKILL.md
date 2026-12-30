@@ -60,9 +60,10 @@ last non-empty line of stderr, which is a JSON error record in agent and CI
 sessions.
 
 Before any create, update or delete, run the same command with `--dry-run`
-(it sends nothing and needs no credentials) and show the user what it prints: for an API command, the method, URL and
-body it would send; for `cf deploy`, `cf migrate` and `cf self-update`, their
-own plan; for other hand-written commands, only that the arguments parse.
+(it sends nothing and needs no credentials) and show the user what it
+prints: for an API command, the method, URL and body it would send; for
+`cf deploy`, `cf migrate` and `cf self-update`, their own plan; for other
+hand-written commands, only that the arguments parse.
 Run the real command after the user agrees. This matters most for
 `cf deploy` and `cf workers triggers deploy`, which skip some confirmations
 when stdout is not a terminal. Generated deletes need `--force` in a
@@ -83,15 +84,16 @@ non-interactive session; add it only for a delete the user has confirmed.
   another JSON parser (PowerShell: `ConvertFrom-Json`), never by printing the
   output. The output names the email and the account IDs; keep them out of
   your replies, logs, commits and issues. `cf auth whoami` by itself exits 0
-  even when nobody is signed in (read from the v1.4.0 source; not run live),
-  so its exit code alone proves nothing.
+  even when nobody is signed in (confirmed live on 1.4.0), so its exit code
+  alone proves nothing.
 - Not signed in, or not confirmed: tell the user to run `cf auth login`
   themselves, then stop the Cloudflare part of the task. Sign-in and tokens
   stay theirs: `cf auth login` (alias `cf login`), `cf auth create`,
   `cf tunnels login` and `cloudflared tunnel login` (both write a tunnel
-  `cert.pem`), and any command that makes or stores a token. When not signed in, `cf`
-  may suggest a temporary-account deploy (`cf deploy --temporary-account`):
-  that is the user's choice, offered to them, never taken for them.
+  `cert.pem`), and any command that makes or stores a token. When not
+  signed in, `cf` may suggest a temporary-account deploy
+  (`cf deploy --temporary-account`): that is the user's choice, offered to
+  them, never taken for them.
 - `CLOUDFLARE_API_TOKEN` (or `CF_API_TOKEN`) wins over every stored profile.
   `cf` reads it from the environment and also from a project's `.env` or
   `.env.local` (and `.env.<mode>` files), so a token there is live. Treat its
@@ -104,7 +106,10 @@ The installed `cf` stays on 1.x through the operator's `dot upgrade`. Leave
 `cf self-update` (and its aliases `cf update`, `cf self-upgrade`) and
 `npm install -g cf` to them; a self-update installs `latest` and leaves the
 pin. If `cf` is missing or too old for a command, say so and name `dot up` or
-`dot upgrade` as the operator's step.
+`dot upgrade` as the operator's step. In a project that lists `cf` as a
+dependency, the global `cf` hands every command to the project's own copy, so
+that project's version applies; changing it is a dependency change for the
+user to ask for.
 
 ## 5. A guarded session may lack egress
 
