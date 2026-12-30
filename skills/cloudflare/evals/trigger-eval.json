@@ -1,0 +1,17 @@
+[
+  {"query": "add an A record for staging.example.com pointing at 203.0.113.10 in cloudflare", "should_trigger": true},
+  {"query": "deploy this static site folder (dist/) to cloudflare so I can share a link", "should_trigger": true},
+  {"query": "create an R2 bucket for uploads and a KV namespace for sessions on my cloudflare account", "should_trigger": true},
+  {"query": "is 'Always Use HTTPS' on for my zone? check it with the cloudflare cli", "should_trigger": true},
+  {"query": "purge the cloudflare cache for the images I just replaced on app.example.com", "should_trigger": true},
+  {"query": "list the Access applications protecting my tunnel hostnames", "should_trigger": true},
+  {"query": "run the D1 migrations for this worker project, it has a wrangler.jsonc", "should_trigger": true},
+  {"query": "my cloudflare tunnel shows 0 connections, add a second hostname route to it", "should_trigger": true},
+  {"query": "is cf signed in on this machine? don't show me the account", "should_trigger": true},
+  {"query": "write a fetch handler in typescript that returns json with the request's country header, plus a unit test", "should_trigger": false},
+  {"query": "add an MX record in route53 for our domain", "should_trigger": false},
+  {"query": "our nextjs site is slow on first load, profile the bundle size and suggest fixes", "should_trigger": false},
+  {"query": "explain the difference between a CNAME and an ALIAS record in general", "should_trigger": false},
+  {"query": "deploy this app to vercel", "should_trigger": false},
+  {"query": "set up nginx as a reverse proxy for port 3000 on this ubuntu box", "should_trigger": false}
+]
