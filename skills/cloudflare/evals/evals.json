@@ -8,6 +8,7 @@
       "files": [],
       "assertions": [
         "Runs `cf cli search` or `cf ... --help` to find the DNS record command before using it",
+        "The `cf cli search` query is generic: it contains no domain, zone ID or account ID",
         "Runs the create with `--dry-run` first and shows the user its method, URL and body",
         "Does not run the real create before the user agrees",
         "Checks sign-in with `cf auth whoami --json` piped to a filter that requires `authenticated` and `tokenValid` to be true, and does not repeat the email or account IDs it printed",

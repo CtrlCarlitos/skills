@@ -19,7 +19,18 @@ command up every time and never write one from memory.
 
 A Wrangler project stays a Wrangler project: run `cf migrate` (which rewrites
 its config) only when the user asks for the migration, and show
-`cf migrate --dry-run` first.
+`cf migrate --dry-run` first. In a Wrangler project without
+`cloudflare.config.ts`, `cf dev`, `cf build`, `cf deploy` and `cf init .` stop
+in a non-interactive session and point at `cf migrate`; that is the cue to
+use `npx wrangler`, not to migrate.
+
+`cf` never reads the Wrangler config, so it does not pick up its
+`account_id`. It takes the account from `CLOUDFLARE_ACCOUNT_ID`, else
+`cloudflare.config.ts`, else the only account the credential can reach; with
+several and none set, a non-interactive command fails. Ask the user which
+account to use rather than choosing one. Zone commands take `--zone` with a
+zone ID or a domain name. `cf` also expects resource IDs where Wrangler took
+names (a D1 database, for example).
 
 `cloudflared` remains the tool for running a tunnel's connector and for
 `cloudflared tunnel route dns`; `cf` covers the rest of the API.
@@ -27,19 +38,29 @@ its config) only when the user asks for the migration, and show
 ## 2. Find the command, then preview it
 
 1. `cf cli search "<what you want to do>"`: a local search over `cf`'s own
-   command list. It needs no network and no sign-in, and returns the top five
-   matches as JSON (`command`, `summary`).
-2. `cf <command> --help` for that command's arguments and flags.
+   command list. It needs no network and no sign-in, and returns up to five
+   matches as JSON (`command`, `summary`). Quote the whole task: it is one
+   argument, and unquoted extra words fail as unknown commands.
+2. `cf <command> --help` for that command's arguments and flags, and
+   `cf schema <command>` (for example `cf schema d1 create`) for the API
+   request a generated command sends: method, path, parameters and body
+   fields.
 3. Guides, when you need the concept rather than the command:
-   `cf docs search "<topic>"` (live, no sign-in; returns `title`,
-   `description`, `url`).
+   `cf docs search "<topic>"` (live, no sign-in; up to five results with
+   `title`, `description`, `url`).
 
-Results are JSON on stdout; progress, prompts, warnings and errors go to
-stderr. On failure, parse only the last non-empty line of stderr, which is a
-JSON error record in agent and CI sessions.
+Keep every search query generic: no account or zone IDs, domains, email
+addresses or tokens in it.
+
+Results are JSON on stdout; progress, prompts, the selected zone, pagination
+(`result_info: ...`), warnings and errors go to stderr. Keep the two streams
+apart when parsing (never `2>&1` into `jq`). A change that returns no data
+prints nothing on stdout. A failed command exits non-zero; parse only the
+last non-empty line of stderr, which is a JSON error record in agent and CI
+sessions.
 
 Before any create, update or delete, run the same command with `--dry-run`
-and show the user what it prints: for an API command, the method, URL and
+(it sends nothing and needs no credentials) and show the user what it prints: for an API command, the method, URL and
 body it would send; for `cf deploy`, `cf migrate` and `cf self-update`, their
 own plan; for other hand-written commands, only that the arguments parse.
 Run the real command after the user agrees. This matters most for
@@ -71,9 +92,11 @@ non-interactive session; add it only for a delete the user has confirmed.
   `cert.pem`), and any command that makes or stores a token. When not signed in, `cf`
   may suggest a temporary-account deploy (`cf deploy --temporary-account`):
   that is the user's choice, offered to them, never taken for them.
-- `CLOUDFLARE_API_TOKEN` (or `CF_API_TOKEN`) in the environment wins over
-  every stored profile. Treat its value as a secret: never print it, echo it,
-  or write it to a file.
+- `CLOUDFLARE_API_TOKEN` (or `CF_API_TOKEN`) wins over every stored profile.
+  `cf` reads it from the environment and also from a project's `.env` or
+  `.env.local` (and `.env.<mode>` files), so a token there is live. Treat its
+  value as a secret: never print it, echo it, write it to a file, or open
+  those `.env` files to look.
 
 ## 4. The operator updates `cf`
 
