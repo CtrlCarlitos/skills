@@ -24,6 +24,17 @@ its config) only when the user asks for the migration, and show
 in a non-interactive session and point at `cf migrate`; that is the cue to
 use `npx wrangler`, not to migrate.
 
+Before the first `npx wrangler`, check that the project's dependencies are
+installed (`node_modules/.bin/wrangler` exists). If not, ask the user before
+installing them, and say what the install writes: `npm install` fills
+`node_modules` and can create or change `package-lock.json`; with a lockfile
+present, `npm ci` installs exactly what it pins and never writes
+`package.json` or the lockfile (it removes an existing `node_modules` first).
+Don't let `npx` fill the gap: outside a terminal it assumes `--yes` and
+installs Wrangler into the npm cache, not necessarily the version the project
+pins. A project on pnpm, Yarn or Bun gets the same question before its own
+install.
+
 `cf`'s resource and account commands never read the Wrangler config, so they
 do not pick up its `account_id`. It takes the account from `CLOUDFLARE_ACCOUNT_ID`, else
 `cloudflare.config.ts`, else the only account the credential can reach; with
