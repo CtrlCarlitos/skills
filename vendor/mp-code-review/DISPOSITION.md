@@ -67,6 +67,26 @@ fresh context window. This fork adopts that instruction unchanged. The patch
 context was refreshed around that sentence; the local rename, tracker
 replacement, scripts, and tests are otherwise unchanged.
 
+## 2026-12-31 upstream refresh
+
+Updated from `7739eaed7f8f3915437a8def198a6d0d7206dbc7` to
+`665a2d04a818b88e57e5f535f958794134857c25` (2026-12-14). Two upstream
+commits touch the subtree, both in `SKILL.md`, and this fork adopts both
+unchanged:
+
+- `793bb19` (#1532), "review uncommitted work too": the diff is now
+  `git diff --merge-base <fixed-point>` plus the untracked files
+  (`git ls-files --others --exclude-standard`), instead of
+  `git diff <fixed-point>...HEAD`, so uncommitted work is reviewed. Both
+  sub-agent prompts now get both diff commands.
+- `665a2d0` (#1605): drops the "Under 400 words" cap from both sub-agent
+  briefs.
+
+Neither touches the tracker replacement or the rename. The patch no longer
+applied only because the intro sentence in one hunk's context changed; the
+regenerated patch differs from the old one in that context line, its hunk
+header and the blob index line, and nothing else.
+
 ## Eval: baseline vs. candidate on the exact scenario being fixed
 
 Two fresh subagents, each given only one version of `SKILL.md` (no
