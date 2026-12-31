@@ -25,15 +25,19 @@ in a non-interactive session and point at `cf migrate`; that is the cue to
 use `npx wrangler`, not to migrate.
 
 Before the first `npx wrangler`, check that the project's dependencies are
-installed (`node_modules/.bin/wrangler` exists). If not, ask the user before
-installing them, and say what the install writes: `npm install` fills
-`node_modules` and can create or change `package-lock.json`; with a lockfile
-present, `npm ci` installs exactly what it pins and never writes
-`package.json` or the lockfile (it removes an existing `node_modules` first).
-Don't let `npx` fill the gap: outside a terminal it assumes `--yes` and
-installs Wrangler into the npm cache, not necessarily the version the project
-pins. A project on pnpm, Yarn or Bun gets the same question before its own
-install.
+installed (`node_modules/.bin/wrangler` exists, here or in the workspace
+root). If not, ask the user before installing them, and say what the install
+writes: `npm install` fills `node_modules` and can create or change
+`package-lock.json`; with a `package-lock.json` present, `npm ci` installs
+exactly what it pins, fails if the lock and `package.json` disagree, and
+never writes either file (it removes an existing `node_modules` first).
+If they decline, stop the Wrangler step and say it needs the project's
+install. If `package.json` does not list `wrangler`, an install will not
+provide it: adding it is a dependency change, so ask about that instead.
+Don't let `npx` fill the gap: when stdin is not a terminal or it detects CI,
+it assumes `--yes` and installs Wrangler into the npm cache, not necessarily
+the version the project pins. A project on pnpm, Yarn or Bun gets the same
+question before its own install.
 
 `cf`'s resource and account commands never read the Wrangler config, so they
 do not pick up its `account_id`. It takes the account from `CLOUDFLARE_ACCOUNT_ID`, else
